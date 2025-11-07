@@ -1,9 +1,30 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Menu, Phone, MapPin, Clock, Facebook, Instagram, Mail, Salad, Pizza, ChefHat, Leaf } from "lucide-react";
+import {
+  Menu,
+  X,
+  Phone,
+  MapPin,
+  Clock,
+  Facebook,
+  Instagram,
+  Mail,
+  Salad,
+  Pizza,
+  ChefHat,
+  Leaf
+} from "lucide-react";
 
 // --- Simple in-file router ---
 const PAGES = { HOME: "home", ABOUT: "about", MENU: "menu", BLOG: "blog", CONTACT: "contact" };
+
+const NAV_LINKS = [
+  { label: "בית", page: PAGES.HOME },
+  { label: "אודות", page: PAGES.ABOUT },
+  { label: "תפריט", page: PAGES.MENU },
+  { label: "בלוג ומבצעים", page: PAGES.BLOG },
+  { label: "יצירת קשר", page: PAGES.CONTACT }
+];
 
 export default function App() {
   const [page, setPage] = useState(PAGES.HOME);
@@ -24,6 +45,13 @@ export default function App() {
 }
 
 function TopBar({ onNav, active }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleNavigate = page => {
+    onNav(page);
+    setMobileOpen(false);
+  };
+
   return (
     <header className="backdrop-blur sticky top-0 z-40 border-b border-emerald-100/70 bg-white/70">
       <div className="max-w-7xl mx-auto flex items-center justify-between px-4 sm:px-6 lg:px-8 h-20">
@@ -33,18 +61,23 @@ function TopBar({ onNav, active }) {
           <span className="hidden sm:inline text-sm text-stone-500 ml-2">בר & יין · בהשראה איטלקית</span>
         </div>
         <nav className="hidden md:flex items-center gap-8">
-          <NavLink label="בית" active={active === PAGES.HOME} onClick={() => onNav(PAGES.HOME)} />
-          <NavLink label="אודות" active={active === PAGES.ABOUT} onClick={() => onNav(PAGES.ABOUT)} />
-          <NavLink label="תפריט" active={active === PAGES.MENU} onClick={() => onNav(PAGES.MENU)} />
-          <NavLink label="בלוג ומבצעים" active={active === PAGES.BLOG} onClick={() => onNav(PAGES.BLOG)} />
-          <NavLink label="יצירת קשר" active={active === PAGES.CONTACT} onClick={() => onNav(PAGES.CONTACT)} />
+          {NAV_LINKS.map(link => (
+            <NavLink
+              key={link.page}
+              label={link.label}
+              active={active === link.page}
+              onClick={() => handleNavigate(link.page)}
+            />
+          ))}
         </nav>
         <button
           type="button"
           className="md:hidden inline-flex items-center justify-center rounded-full border border-emerald-200 p-2 text-emerald-700"
           aria-label="פתח תפריט הניווט"
+          aria-expanded={mobileOpen}
+          onClick={() => setMobileOpen(prev => !prev)}
         >
-          <Menu className="h-5 w-5" />
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
         <a
           href="tel:+972559222270"
@@ -53,6 +86,28 @@ function TopBar({ onNav, active }) {
           <Phone className="w-4 h-4" /> התקשר
         </a>
       </div>
+      {mobileOpen && (
+        <motion.nav
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="md:hidden border-t border-emerald-100 bg-white/95"
+        >
+          <ul className="px-4 py-4 space-y-2">
+            {NAV_LINKS.map(link => (
+              <li key={link.page}>
+                <button
+                  onClick={() => handleNavigate(link.page)}
+                  className={`w-full text-right rounded-xl px-3 py-2 text-sm transition-colors ${
+                    active === link.page ? "bg-emerald-100 text-emerald-700" : "text-stone-700 hover:bg-emerald-50"
+                  }`}
+                >
+                  {link.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </motion.nav>
+      )}
     </header>
   );
 }
@@ -242,7 +297,7 @@ const SAMPLE_MENU = [
     cat: "פתיחים",
     items: [
       { name: "לחם ועוד קצת", price: 28, desc: "מבחר לחמי מחמצת עם חמאה ושמן זית" },
-      { name: "חציפים בקסטה", price: 24, desc: "חצילים, סוכריות עגבנייה ושמן זית" },
+      { name: "חצילים בקסטה", price: 24, desc: "חצילים, סוכריות עגבנייה ושמן זית" },
       { name: "ברוסקטה עגבניות", price: 39, desc: "עגבניות, שום, בזיליקום ושמן זית" }
     ]
   },
